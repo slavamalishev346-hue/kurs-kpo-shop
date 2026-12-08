@@ -389,6 +389,8 @@ namespace Shop.ViewModels
                 Cart.Clear();
                 ResetLoyaltyCard();
                 SearchText = "";
+                SelectedBatch = null;
+                SelectedProduct = null;
                 LoadAvailableProducts();
             }
             catch (Exception ex)

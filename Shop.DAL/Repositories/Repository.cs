@@ -17,7 +17,7 @@ namespace Shop.DAL.Repositories
        
         public List<T> GetList()
         {
-            return _context.Set<T>().ToList();
+            return _context.Set<T>().AsNoTracking().ToList();
         }
 
      

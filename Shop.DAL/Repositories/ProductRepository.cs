@@ -33,6 +33,7 @@ namespace Shop.DAL.Repositories
             {
                 product.Supplyitems = _context.Supplyitems
                     .Where(si => si.ProductId == product.Id)
+                    .AsNoTracking()
                     .ToList();
             }
 
@@ -46,6 +47,7 @@ namespace Shop.DAL.Repositories
             {
                 product.Supplyitems = _context.Supplyitems
                     .Where(si => si.ProductId == product.Id)
+                    .AsNoTracking()
                     .ToList();
             }
             return product;

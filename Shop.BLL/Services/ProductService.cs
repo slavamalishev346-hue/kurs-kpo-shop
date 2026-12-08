@@ -17,19 +17,22 @@ namespace Shop.BLL.Services
             _unitOfWork = unitOfWork;
         }
 
-      
+
         public List<ProductDto> GetAllProducts()
         {
-            var products = _unitOfWork.Products.GetList();
-            return products.Select(MapToDto).ToList();
-        }
+            var products = _unitOfWork.Products.GetList().ToList();
+            var allSupplyItems = _unitOfWork.SupplyItems.GetList().ToList();
 
-       
-        public ProductDto? GetProductById(int id)
-        {
-            var product = _unitOfWork.Products.GetById(id);
-            return product == null ? null : MapToDto(product);
+            return products.Select(p => MapToDto(p, allSupplyItems)).ToList();
         }
+       public ProductDto? GetProductById(int id)
+{
+    var product = _unitOfWork.Products.GetById(id);
+    if (product == null) return null;
+
+    var allSupplyItems = _unitOfWork.SupplyItems.GetList().ToList();
+    return MapToDto(product, allSupplyItems);
+}
 
         //  Регистрация нового товара
         public void RegisterProduct(ProductDto dto)
@@ -77,12 +80,11 @@ namespace Shop.BLL.Services
             var product = _unitOfWork.Products.GetById(id);
             if (product == null) throw new InvalidOperationException("Товар не найден.");
 
-            // Считаем общий остаток, чтобы не удалить товар, который есть на складе
-            int totalQty = product.Supplyitems?.Sum(si => si.QuantityRemain) ?? 0;
+            var allSupplyItems = _unitOfWork.SupplyItems.GetList().ToList();
+            int totalQty = allSupplyItems.Where(si => si.ProductId == id).Sum(si => si.QuantityRemain);
+
             if (totalQty > 0)
-            {
                 throw new InvalidOperationException("Нельзя удалить товар, у которого есть остатки на складе.");
-            }
 
             _unitOfWork.Products.Delete(id);
             _unitOfWork.SaveChanges();
@@ -142,7 +144,7 @@ namespace Shop.BLL.Services
                 .ToList();
         }
 
-        private ProductDto MapToDto(Product entity)
+        private ProductDto MapToDto(Product entity, List<Supplyitem> allSupplyItems)
         {
             var dto = new ProductDto
             {
@@ -157,38 +159,36 @@ namespace Shop.BLL.Services
             DateTime? nearestExpiry = null;
             var supplyItemsDtos = new List<SupplyItemDto>();
 
-            if (entity.Supplyitems != null)
+            var productSupplyItems = allSupplyItems.Where(si => si.ProductId == entity.Id).ToList();
+
+            foreach (var item in productSupplyItems)
             {
-                foreach (var item in entity.Supplyitems)
+                totalQty += item.QuantityRemain;
+
+                if (item.QuantityRemain > 0 && item.ExpiryDate.HasValue)
                 {
-                    totalQty += item.QuantityRemain;
-
-                   
-                    if (item.QuantityRemain > 0 && item.ExpiryDate.HasValue)
-                    {
-                        DateTime itemExpiry = new DateTime(item.ExpiryDate.Value.Year, item.ExpiryDate.Value.Month, item.ExpiryDate.Value.Day);
-                        if (!nearestExpiry.HasValue || itemExpiry < nearestExpiry.Value)
-                        {
-                            nearestExpiry = itemExpiry;
-                        }
-                    }
-
-                  
-                    supplyItemsDtos.Add(new SupplyItemDto
-                    {
-                        Id = item.Id,
-                        ProductId = item.ProductId,
-                        Quantity = item.Quantity,
-                        QuantityRemain = item.QuantityRemain,
-                        Cost = (decimal)item.Cost,
-                        DiscountedPrice = item.DiscountedPrice.HasValue ? (decimal)item.DiscountedPrice : null,
-                        ExpiryDate = item.ExpiryDate.HasValue
-                            ? new DateTime(item.ExpiryDate.Value.Year, item.ExpiryDate.Value.Month, item.ExpiryDate.Value.Day)
-                            : null,
-                        ProductName = entity.Name,
-                        Article = entity.Article
-                    });
+                    DateTime itemExpiry = new DateTime(
+                        item.ExpiryDate.Value.Year,
+                        item.ExpiryDate.Value.Month,
+                        item.ExpiryDate.Value.Day);
+                    if (!nearestExpiry.HasValue || itemExpiry < nearestExpiry.Value)
+                        nearestExpiry = itemExpiry;
                 }
+
+                supplyItemsDtos.Add(new SupplyItemDto
+                {
+                    Id = item.Id,
+                    ProductId = item.ProductId,
+                    Quantity = item.Quantity,
+                    QuantityRemain = item.QuantityRemain,
+                    Cost = (decimal)item.Cost,
+                    DiscountedPrice = item.DiscountedPrice.HasValue ? (decimal)item.DiscountedPrice : null,
+                    ExpiryDate = item.ExpiryDate.HasValue
+                        ? new DateTime(item.ExpiryDate.Value.Year, item.ExpiryDate.Value.Month, item.ExpiryDate.Value.Day)
+                        : null,
+                    ProductName = entity.Name,
+                    Article = entity.Article
+                });
             }
 
             dto.TotalQuantity = totalQty;
