@@ -19,6 +19,7 @@ namespace Shop.DAL.UnitOfWork
         private ISaleItemRepository _saleItems;
         private ISupplyRepository _supplies;
         private IReturnItemRepository _returnItems;
+        private IWriteoffRepository _writeoffs;
 
         public UnitOfWork(MagazContext context)
         {
@@ -57,6 +58,11 @@ namespace Shop.DAL.UnitOfWork
         public IReturnItemRepository ReturnItems
         {
             get => _returnItems ??= new ReturnItemRepository(_context);
+        }
+
+        public IWriteoffRepository Writeoffs
+        {
+            get => _writeoffs ??= new WriteoffRepository(_context);
         }
 
         public int SaveChanges()

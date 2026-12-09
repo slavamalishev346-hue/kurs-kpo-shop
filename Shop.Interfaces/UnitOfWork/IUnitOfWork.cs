@@ -14,6 +14,7 @@ namespace Shop.Interfaces.UnitOfWork
         ILoyaltyLevelRepository LoyaltyLevels { get; }
         IUserRepository Users { get; }
         IReturnItemRepository ReturnItems { get; }
+        IWriteoffRepository Writeoffs { get; }
 
         int SaveChanges();
     }

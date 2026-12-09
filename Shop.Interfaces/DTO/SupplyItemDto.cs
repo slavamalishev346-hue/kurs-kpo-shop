@@ -15,6 +15,8 @@ namespace Shop.Interfaces.DTO
 
         public DateTime? ExpiryDate { get; set; }
 
+        public int WrittenOff { get; set; }
+
         public string ProductName { get; set; } = null!;
         public string Article { get; set; } = null!;
     }

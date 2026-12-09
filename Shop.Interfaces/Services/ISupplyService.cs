@@ -1,4 +1,5 @@
 ﻿using Shop.Interfaces.DTO;
+using System;
 using System.Collections.Generic;
 
 namespace Shop.Interfaces.Services
@@ -13,5 +14,7 @@ namespace Shop.Interfaces.Services
 
       
         List<SupplyItemDto> GetAvailableStock();
+
+        void WriteOff(int supplyItemId, int quantity, string reason, DateTime date);
     }
 }

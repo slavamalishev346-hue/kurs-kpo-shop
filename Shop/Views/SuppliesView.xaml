@@ -3,10 +3,89 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:Shop.Views"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
-            
+             d:DesignHeight="600" d:DesignWidth="900"
+             Background="White">
+
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="2*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="3*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Шапка + поиск -->
+        <Border Background="LightGray" Padding="15" CornerRadius="5" Margin="0,0,0,15">
+            <StackPanel>
+                <TextBlock Text="📦 Поставки" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="🔎 Поиск по поставщику:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                    <TextBox Width="300" Height="30" FontSize="14"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Button Content="+ Новая поставка" Width="150" Height="30" Margin="15,0,0,0"
+                            Background="DodgerBlue" Foreground="White" FontWeight="Bold"
+                            Command="{Binding NewSupplyCommand}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Список поставок -->
+        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding Supplies}"
+                  SelectedItem="{Binding SelectedSupply}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  SelectionMode="Single"
+                  HeadersVisibility="Column">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="№" Binding="{Binding Id}" Width="60"/>
+                <DataGridTextColumn Header="Дата" Binding="{Binding Date, StringFormat=dd.MM.yyyy}" Width="100"/>
+                <DataGridTextColumn Header="Поставщик" Binding="{Binding SupplierName}" Width="*"/>
+                <DataGridTextColumn Header="Позиций" Binding="{Binding Items.Count}" Width="80"/>
+                <DataGridTextColumn Header="Всего шт" Binding="{Binding Count}" Width="80"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Шапка партий -->
+        <Border Grid.Row="2" Background="LightGray" Padding="10" CornerRadius="5" Margin="0,15,0,10">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Партии поставки №" FontSize="16" FontWeight="Bold"/>
+                <TextBlock Text="{Binding SelectedSupply.Id}" FontSize="16" FontWeight="Bold" Margin="5,0,0,0"/>
+                <TextBlock Text=" — " FontSize="16" FontWeight="Bold" Margin="5,0,0,0"/>
+                <TextBlock Text="{Binding SelectedSupply.SupplierName}" FontSize="16" FontWeight="Bold"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Список партий -->
+        <DataGrid Grid.Row="3"
+                  ItemsSource="{Binding SelectedSupply.Items}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  SelectionMode="Single"
+                  HeadersVisibility="Column">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="№" Binding="{Binding Id}" Width="60"/>
+                <DataGridTextColumn Header="Товар" Binding="{Binding ProductName}" Width="*"/>
+                <DataGridTextColumn Header="Артикул" Binding="{Binding Article}" Width="80"/>
+                <DataGridTextColumn Header="Привезено" Binding="{Binding Quantity}" Width="80"/>
+                <DataGridTextColumn Header="Остаток" Binding="{Binding QuantityRemain}" Width="80"/>
+                <DataGridTextColumn Header="Списано" Binding="{Binding WrittenOff}" Width="80"/>
+                <DataGridTextColumn Header="Себестоимость" Binding="{Binding Cost, StringFormat={}{0:0.00} ₽}" Width="100"/>
+                <DataGridTextColumn Header="Срок годности" Binding="{Binding ExpiryDate, StringFormat=dd.MM.yyyy}" Width="100"/>
+                <DataGridTemplateColumn Header="" Width="90">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="🗑 Списать" Padding="4" BorderThickness="0"
+                                    Background="Transparent" Foreground="#C62828" Cursor="Hand"
+                                    Command="{Binding DataContext.WriteOffCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
     </Grid>
 </UserControl>

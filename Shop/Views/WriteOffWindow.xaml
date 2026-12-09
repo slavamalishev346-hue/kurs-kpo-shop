@@ -1,0 +1,81 @@
+﻿<Window x:Class="Shop.Views.WriteOffWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Списание товара"
+        Height="400" Width="440"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#FAFAFA">
+
+    <Window.Resources>
+        <Style x:Key="ModernButton" TargetType="Button">
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="Background" Value="#E3F2FD"/>
+            <Setter Property="BorderBrush" Value="#90CAF9"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Margin" Value="0,0,0,15"/>
+            <Setter Property="BorderBrush" Value="#BDBDBD"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Margin" Value="0,0,0,15"/>
+            <Setter Property="Padding" Value="5"/>
+        </Style>
+        <Style TargetType="DatePicker">
+            <Setter Property="Margin" Value="0,0,0,15"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,0,0,5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#424242"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Списание партии"
+                   FontSize="18" FontWeight="Bold" Foreground="#C62828" Margin="0,0,0,15"/>
+
+        <Border Grid.Row="1" Background="#F5F5F5" CornerRadius="4" Padding="10" Margin="0,0,0,15">
+            <StackPanel>
+                <TextBlock x:Name="tbProduct" FontSize="15" FontWeight="Bold" Margin="0,0,0,4"/>
+                <TextBlock x:Name="tbArticle" Foreground="#616161" Margin="0,0,0,2"/>
+                <TextBlock x:Name="tbRemain" Foreground="#2E7D32" Margin="0,0,0,2"/>
+                <TextBlock x:Name="tbExpiry" Foreground="#616161"/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="2">
+            <TextBlock Text="Количество к списанию"/>
+            <TextBox x:Name="txtQuantity"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="3">
+            <TextBlock Text="Причина"/>
+            <ComboBox x:Name="cmbReason" IsEditable="True"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="4">
+            <TextBlock Text="Дата"/>
+            <DatePicker x:Name="dpDate"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Списать" Click="Save_Click" Style="{StaticResource ModernButton}" Width="120" IsDefault="True"/>
+            <Button Content="Отмена" Click="Cancel_Click" Width="120" Background="#FFEBEE" BorderBrush="#FFCDD2" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

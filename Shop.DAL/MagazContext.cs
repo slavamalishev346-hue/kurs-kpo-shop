@@ -36,6 +36,8 @@ public partial class MagazContext : DbContext
 
     public virtual DbSet<Supplyitem> Supplyitems { get; set; }
 
+    public virtual DbSet<Writeoff> Writeoffs { get; set; }
+
     public virtual DbSet<User> Users { get; set; }
 
     //    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -238,6 +240,9 @@ public partial class MagazContext : DbContext
             entity.Property(e => e.ProductId).HasColumnName("productId");
             entity.Property(e => e.Quantity).HasColumnName("quantity");
             entity.Property(e => e.QuantityRemain).HasColumnName("quantityRemain");
+            entity.Property(e => e.WrittenOff)
+                .HasDefaultValue(0)
+                .HasColumnName("writtenOff");
             entity.Property(e => e.SupplyId).HasColumnName("supplyId");
 
             entity.HasOne(d => d.Product).WithMany(p => p.Supplyitems)
@@ -249,6 +254,28 @@ public partial class MagazContext : DbContext
                 .HasForeignKey(d => d.SupplyId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("supplyitem_supplyId_fkey");
+        });
+
+        modelBuilder.Entity<Writeoff>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("writeoff_pkey");
+
+            entity.ToTable("writeoff");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.SupplyItemId).HasColumnName("supplyItemId");
+            entity.Property(e => e.Quantity).HasColumnName("quantity");
+            entity.Property(e => e.Date)
+                .HasColumnType("timestamp without time zone")
+                .HasColumnName("date");
+            entity.Property(e => e.Reason)
+                .HasMaxLength(255)
+                .HasColumnName("reason");
+
+            entity.HasOne(d => d.SupplyItem).WithMany()
+                .HasForeignKey(d => d.SupplyItemId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("writeoff_supplyItemId_fkey");
         });
 
         modelBuilder.Entity<User>(entity =>

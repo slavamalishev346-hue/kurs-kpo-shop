@@ -109,7 +109,19 @@ namespace Shop.ViewModels
                         CurrentView = productsView;
                         break;
                     case "Supplies":
-                        CurrentView = new SuppliesView();
+                        if (CurrentUser == null)
+                        {
+                            CurrentView = null;
+                            return;
+                        }
+
+                        var suppliesViewModel = new SuppliesViewModel(
+                            App.Kernel.Get<ISupplyService>()
+                        );
+
+                        var suppliesView = new SuppliesView();
+                        suppliesView.DataContext = suppliesViewModel;
+                        CurrentView = suppliesView;
                         break;
                     case "Loyalty":
                        
