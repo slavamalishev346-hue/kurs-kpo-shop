@@ -1,17 +1,85 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using Shop.Interfaces.DTO;
 using Shop.Interfaces.Services;
+using Shop.Interfaces.UnitOfWork;
 
 namespace Shop.BLL.Services
 {
     public class ReportService : IReportService
     {
+        private readonly IUnitOfWork _unitOfWork;
+
+        public ReportService(IUnitOfWork unitOfWork)
+        {
+            _unitOfWork = unitOfWork;
+        }
+
         public SalesReportDto GetSalesReport(DateTime startDate, DateTime endDate)
+        {
+            var sales = _unitOfWork.Sales.GetList()
+                .Where(s => s.Date >= startDate && s.Date <= endDate)
+                .ToList();
+
+            var totalRevenue = sales.Sum(s => s.FinalAmount);
+            var totalSales = sales.Count;
+            var averageCheck = totalSales > 0 ? totalRevenue / totalSales : 0;
+            var totalDiscount = sales.Sum(s => s.DiscountAmount);
+
+            return new SalesReportDto
+            {
+                StartDate = startDate,
+                EndDate = endDate,
+                TotalRevenue = (decimal)totalRevenue,
+                TotalSales = totalSales,
+                AverageCheck = (decimal)averageCheck,
+                TotalDiscount = (decimal)totalDiscount
+            };
+        }
+
+        public List<CashierReportDto> GetCashierReport(DateTime startDate, DateTime endDate)
+        {
+            var sales = _unitOfWork.Sales.GetList()
+                .Where(s => s.Date >= startDate && s.Date <= endDate)
+                .ToList();
+
+            var returns = _unitOfWork.ReturnItems.GetList()
+                .Where(r => r.Date >= startDate && r.Date <= endDate)
+                .ToList();
+
+            var users = _unitOfWork.Users.GetList().ToList();
+
+            return sales
+                .GroupBy(s => s.CashierId)
+                .Select(g =>
+                {
+                    var cashierReturns = returns.Where(r => r.CashierId == g.Key).ToList();
+                    var cashier = users.FirstOrDefault(u => u.Id == g.Key);
+                    var totalAmount = g.Sum(s => s.FinalAmount);
+                    var salesCount = g.Count();
+                    var returnsCount = cashierReturns.Count;
+                    var averagePerDay = salesCount > 0 ? totalAmount / salesCount : 0;
+
+                    return new CashierReportDto
+                    {
+                        CashierName = cashier?.FullName ?? "Неизвестно",
+                        ReportDate = endDate,
+                        TotalAmount = (decimal)totalAmount,
+                        SalesCount = salesCount,
+                        ReturnsCount = returnsCount,
+                        AveragePerDay = (decimal)averagePerDay
+                    };
+                })
+                .ToList();
+        }
+
+        public List<DailySalesDto> GetDailySales(DateTime startDate, DateTime endDate)
         {
             throw new NotImplementedException();
         }
 
-        public CashierReportDto GetCashierReport(int cashierId, DateTime date)
+        public List<ReturnReportDto> GetReturnReport(DateTime startDate, DateTime endDate)
         {
             throw new NotImplementedException();
         }

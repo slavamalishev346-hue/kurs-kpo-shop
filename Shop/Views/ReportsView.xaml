@@ -1,12 +1,146 @@
 ﻿<UserControl x:Class="Shop.Views.ReportsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:Shop.Views"
-             mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
-            
+             Background="White">
+
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Шапка -->
+        <Border Background="LightGray" Padding="15" CornerRadius="5" Margin="0,0,0,15">
+            <StackPanel>
+                <TextBlock Text="📊 Отчёты" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Период:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <DatePicker Width="120" SelectedDate="2026-11-01"/>
+                    <TextBlock Text="—" VerticalAlignment="Center" Margin="10,0"/>
+                    <DatePicker Width="120" SelectedDate="2026-11-30"/>
+                    <Button Content="Сформировать" Width="140" Height="30" Margin="20,0,0,0"
+                            Background="DodgerBlue" Foreground="White" FontWeight="Bold"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Вкладки через RadioButton -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15">
+            <RadioButton x:Name="TabSales" Content="Продажи" Width="120" Height="35"
+                         IsChecked="True" FontWeight="Bold"
+                        
+                         GroupName="ReportTabs" Margin="0,0,5,0"/>
+            <RadioButton x:Name="TabCashiers" Content="Кассиры" Width="120" Height="35"
+                         Background="LightGray" Foreground="Black"
+                         GroupName="ReportTabs" Margin="0,0,5,0"/>
+            <RadioButton x:Name="TabReturns" Content="Возвраты" Width="120" Height="35"
+                         Background="LightGray" Foreground="Black"
+                         GroupName="ReportTabs"/>
+        </StackPanel>
+
+        <!-- Контент -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- ПРОДАЖИ -->
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=TabSales}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+
+                    <Border Background="LightBlue" Padding="15" CornerRadius="5" Margin="0,0,0,15">
+                        <StackPanel>
+                            <TextBlock Text="ОТЧЁТ ПО ПРОДАЖАМ" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                <TextBlock Text="Общая выручка:" Width="150" FontWeight="Bold"/>
+                               
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                <TextBlock Text="Количество чеков:" Width="150" FontWeight="Bold"/>
+                               
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                <TextBlock Text="Средний чек:" Width="150" FontWeight="Bold"/>
+                               
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Сумма скидок:" Width="150" FontWeight="Bold"/>
+                               
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="Продажи по дням" FontSize="14" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <DataGrid AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                              HeadersVisibility="Column" MaxHeight="300">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Дата" Width="120"/>
+                            <DataGridTextColumn Header="Чеков" Width="80"/>
+                            <DataGridTextColumn Header="Сумма" Width="*"/>
+                            <DataGridTextColumn Header="Средний чек" Width="120"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+
+                <!-- КАССИРЫ -->
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=TabCashiers}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+
+                    <TextBlock Text="ОТЧЁТ ПО КАССИРАМ" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+                    <DataGrid AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                              HeadersVisibility="Column">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Кассир" Width="*"/>
+                            <DataGridTextColumn Header="Чеков" Width="80"/>
+                            <DataGridTextColumn Header="Сумма продаж" Width="120"/>
+                            <DataGridTextColumn Header="Возвратов" Width="80"/>
+                            <DataGridTextColumn Header="Сумма возвратов" Width="120"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+
+                <!-- ВОЗВРАТЫ -->
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=TabReturns}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+
+                    <TextBlock Text="ОТЧЁТ ПО ВОЗВРАТАМ" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+                    <DataGrid AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                              HeadersVisibility="Column">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Дата" Width="130"/>
+                            <DataGridTextColumn Header="Товар" Width="*"/>
+                            <DataGridTextColumn Header="Кол-во" Width="70"/>
+                            <DataGridTextColumn Header="Сумма" Width="100"/>
+                            <DataGridTextColumn Header="Кассир" Width="150"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
     </Grid>
 </UserControl>

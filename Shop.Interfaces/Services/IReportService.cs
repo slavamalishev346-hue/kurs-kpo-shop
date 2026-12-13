@@ -5,10 +5,15 @@ namespace Shop.Interfaces.Services
 {
     public interface IReportService
     {
-        //  Отчет по продажам за период
         SalesReportDto GetSalesReport(DateTime startDate, DateTime endDate);
 
-        // Отчет по кассиру 
-        CashierReportDto GetCashierReport(int cashierId, DateTime date);
+        // Таблица "Продажи по дням"
+        List<DailySalesDto> GetDailySales(DateTime startDate, DateTime endDate);
+
+        // Таблица "Отчёт по кассирам" (все кассиры за период)
+        List<CashierReportDto> GetCashierReport(DateTime startDate, DateTime endDate);
+
+        // Таблица "Отчёт по возвратам"
+        List<ReturnReportDto> GetReturnReport(DateTime startDate, DateTime endDate);
     }
 }
