@@ -13,23 +13,20 @@
         <!-- Шапка -->
         <Border Background="LightGray" Padding="15" CornerRadius="5" Margin="0,0,0,15">
             <StackPanel>
-                <TextBlock Text="📊 Отчёты" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
+                <TextBlock Text=" Отчёты" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Период:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                    <DatePicker Width="120" SelectedDate="2026-11-01"/>
+                    <DatePicker Width="120" SelectedDate="{Binding StartDate, Mode=TwoWay}"/>
                     <TextBlock Text="—" VerticalAlignment="Center" Margin="10,0"/>
-                    <DatePicker Width="120" SelectedDate="2026-11-30"/>
-                    <Button Content="Сформировать" Width="140" Height="30" Margin="20,0,0,0"
-                            Background="DodgerBlue" Foreground="White" FontWeight="Bold"/>
+                    <DatePicker Width="120" SelectedDate="{Binding EndDate, Mode=TwoWay}"/>
                 </StackPanel>
             </StackPanel>
         </Border>
 
-        <!-- Вкладки через RadioButton -->
+        <!-- Radio -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15">
             <RadioButton x:Name="TabSales" Content="Продажи" Width="120" Height="35"
                          IsChecked="True" FontWeight="Bold"
-                        
                          GroupName="ReportTabs" Margin="0,0,5,0"/>
             <RadioButton x:Name="TabCashiers" Content="Кассиры" Width="120" Height="35"
                          Background="LightGray" Foreground="Black"
@@ -39,7 +36,7 @@
                          GroupName="ReportTabs"/>
         </StackPanel>
 
-        <!-- Контент -->
+       
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
             <StackPanel>
                 <!-- ПРОДАЖИ -->
@@ -55,36 +52,46 @@
                         </Style>
                     </StackPanel.Style>
 
+                    <Button Content="Сформировать отчёт по продажам" Width="260" Height="30"
+                            HorizontalAlignment="Left" Margin="0,0,0,15"
+                            Background="DodgerBlue" Foreground="White" FontWeight="Bold"
+                            Command="{Binding GenerateSalesCommand}"/>
+
                     <Border Background="LightBlue" Padding="15" CornerRadius="5" Margin="0,0,0,15">
                         <StackPanel>
                             <TextBlock Text="ОТЧЁТ ПО ПРОДАЖАМ" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
                                 <TextBlock Text="Общая выручка:" Width="150" FontWeight="Bold"/>
-                               
+                                <TextBlock Text="{Binding TotalRevenue, StringFormat={}{0:0.00} ₽}"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
                                 <TextBlock Text="Количество чеков:" Width="150" FontWeight="Bold"/>
-                               
+                                <TextBlock Text="{Binding TotalSales}"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
                                 <TextBlock Text="Средний чек:" Width="150" FontWeight="Bold"/>
-                               
+                                <TextBlock Text="{Binding AverageCheck, StringFormat={}{0:0.00} ₽}"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="Сумма скидок:" Width="150" FontWeight="Bold"/>
-                               
+                                <TextBlock Text="{Binding TotalDiscount, StringFormat={}{0:0.00} ₽}"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
 
                     <TextBlock Text="Продажи по дням" FontSize="14" FontWeight="Bold" Margin="0,0,0,5"/>
                     <DataGrid AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
-                              HeadersVisibility="Column" MaxHeight="300">
+                              HeadersVisibility="Column" MaxHeight="300"
+                              ItemsSource="{Binding DailySales}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Дата" Width="120"/>
-                            <DataGridTextColumn Header="Чеков" Width="80"/>
-                            <DataGridTextColumn Header="Сумма" Width="*"/>
-                            <DataGridTextColumn Header="Средний чек" Width="120"/>
+                            <DataGridTextColumn Header="Дата" Width="120"
+                                                Binding="{Binding Date, StringFormat=dd.MM.yyyy}"/>
+                            <DataGridTextColumn Header="Чеков" Width="80"
+                                                Binding="{Binding CheckCount}"/>
+                            <DataGridTextColumn Header="Сумма" Width="*"
+                                                Binding="{Binding TotalAmount, StringFormat=0.00}"/>
+                            <DataGridTextColumn Header="Средний чек" Width="120"
+                                                Binding="{Binding AverageCheck, StringFormat=0.00}"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </StackPanel>
@@ -102,15 +109,28 @@
                         </Style>
                     </StackPanel.Style>
 
+                    <Button Content="Сформировать отчёт по кассирам" Width="260" Height="30"
+                            HorizontalAlignment="Left" Margin="0,0,0,15"
+                            Background="DodgerBlue" Foreground="White" FontWeight="Bold"
+                            Command="{Binding GenerateCashiersCommand}"/>
+
                     <TextBlock Text="ОТЧЁТ ПО КАССИРАМ" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
                     <DataGrid AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
-                              HeadersVisibility="Column">
+                              HeadersVisibility="Column"
+                              ItemsSource="{Binding CashierRows}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Кассир" Width="*"/>
-                            <DataGridTextColumn Header="Чеков" Width="80"/>
-                            <DataGridTextColumn Header="Сумма продаж" Width="120"/>
-                            <DataGridTextColumn Header="Возвратов" Width="80"/>
-                            <DataGridTextColumn Header="Сумма возвратов" Width="120"/>
+                            <DataGridTextColumn Header="Кассир" Width="*"
+                                                Binding="{Binding CashierName}"/>
+                            <DataGridTextColumn Header="Чеков" Width="80"
+                                                Binding="{Binding SalesCount}"/>
+                            <DataGridTextColumn Header="Сумма продаж" Width="120"
+                                                Binding="{Binding TotalAmount, StringFormat=0.00}"/>
+                            <DataGridTextColumn Header="Среднее за день" Width="120"
+                                                Binding="{Binding AveragePerDay, StringFormat=0.00}"/>
+                            <DataGridTextColumn Header="Возвратов" Width="80"
+                                                Binding="{Binding ReturnsCount}"/>
+                            <DataGridTextColumn Header="Сумма возвратов" Width="120"
+                                                Binding="{Binding TotalReturns, StringFormat=0.00}"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </StackPanel>
@@ -128,15 +148,26 @@
                         </Style>
                     </StackPanel.Style>
 
+                    <Button Content="Сформировать отчёт по возвратам" Width="260" Height="30"
+                            HorizontalAlignment="Left" Margin="0,0,0,15"
+                            Background="DodgerBlue" Foreground="White" FontWeight="Bold"
+                            Command="{Binding GenerateReturnsCommand}"/>
+
                     <TextBlock Text="ОТЧЁТ ПО ВОЗВРАТАМ" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
                     <DataGrid AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
-                              HeadersVisibility="Column">
+                              HeadersVisibility="Column"
+                              ItemsSource="{Binding ReturnRows}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Дата" Width="130"/>
-                            <DataGridTextColumn Header="Товар" Width="*"/>
-                            <DataGridTextColumn Header="Кол-во" Width="70"/>
-                            <DataGridTextColumn Header="Сумма" Width="100"/>
-                            <DataGridTextColumn Header="Кассир" Width="150"/>
+                            <DataGridTextColumn Header="Дата" Width="130"
+                                                Binding="{Binding Date, StringFormat=dd.MM.yyyy HH:mm}"/>
+                            <DataGridTextColumn Header="Товар" Width="*"
+                                                Binding="{Binding ProductName}"/>
+                            <DataGridTextColumn Header="Кол-во" Width="70"
+                                                Binding="{Binding Quantity}"/>
+                            <DataGridTextColumn Header="Сумма" Width="100"
+                                                Binding="{Binding Amount, StringFormat=0.00}"/>
+                            <DataGridTextColumn Header="Кассир" Width="150"
+                                                Binding="{Binding CashierName}"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </StackPanel>

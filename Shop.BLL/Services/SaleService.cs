@@ -29,7 +29,7 @@ namespace Shop.BLL.Services
             Loyaltycard loyaltyCard = null;
             if (!string.IsNullOrWhiteSpace(cardNumber))
             {
-                loyaltyCard = _unitOfWork.LoyaltyCards.GetList().FirstOrDefault(c => c.CardNumber == cardNumber);
+                loyaltyCard = _unitOfWork.LoyaltyCards.GetByCardNumber(cardNumber);
                 if (loyaltyCard == null)
                     throw new InvalidOperationException($"Карта с номером '{cardNumber}' не найдена.");
             }
@@ -81,35 +81,29 @@ namespace Shop.BLL.Services
                 LoyaltyCardId = loyaltyCard?.Id
             };
 
-            _unitOfWork.Sales.Add(sale);
-            _unitOfWork.SaveChanges();
-
             foreach (var data in itemsData)
             {
                 var newSaleItem = new Saleitem
                 {
-                    SaleId = sale.Id,
                     SupplyItemId = data.SupplyItemId,
                     Quantity = data.Quantity,
                     PriceAtSale = data.PriceAtSale
                 };
-
-                _unitOfWork.SaleItems.Add(newSaleItem);
+                sale.Saleitems.Add(newSaleItem);
 
                 var supplyItem = _unitOfWork.SupplyItems.GetById(data.SupplyItemId);
                 supplyItem.QuantityRemain -= data.Quantity;
-                _unitOfWork.SupplyItems.Update(supplyItem);
             }
 
-            _unitOfWork.SaveChanges();
+            _unitOfWork.Sales.Add(sale);
 
             if (loyaltyCard != null)
             {
                 loyaltyCard.Points += (int)(finalAmount * 0.01m);
-                _unitOfWork.LoyaltyCards.Update(loyaltyCard);
                 CheckAndUpgradeLoyaltyLevel(loyaltyCard);
-                _unitOfWork.SaveChanges();
             }
+
+            _unitOfWork.SaveChanges();
 
             return new SaleDto
             {
@@ -207,6 +201,7 @@ namespace Shop.BLL.Services
                 .Where(r => saleItemIds.Contains(r.SaleItemId)).ToList();
 
             bool hasItemsToReturn = false;
+            decimal returnAmount = 0m;
 
             foreach (var retDto in returnItems)
             {
@@ -240,10 +235,41 @@ namespace Shop.BLL.Services
                 };
 
                 _unitOfWork.ReturnItems.Add(returnItem);
+                returnAmount += (decimal)returnItem.Amount;
             }
 
             if (!hasItemsToReturn)
                 throw new InvalidOperationException("Нет товаров для возврата (количество равно 0).");
+
+            if (sale.LoyaltyCardId.HasValue)
+            {
+                var card = _unitOfWork.LoyaltyCards.GetById(sale.LoyaltyCardId.Value);
+                if (card != null)
+                {
+                    int points = card.Points ?? 0;
+
+                    // Возвращаем по сумме возврата с учётом скидки
+                    decimal paidRatio = sale.TotalAmount > 0
+                        ? (decimal)sale.FinalAmount / (decimal)sale.TotalAmount
+                        : 1m;
+
+                    int pointsToDeduct = (int)(returnAmount * paidRatio * 0.01m);
+                    points = Math.Max(0, points - pointsToDeduct);
+                    card.Points = points;
+
+                    // Пересчитываем уровень вниз/вверх по текущим баллам
+                    var levels = _unitOfWork.LoyaltyLevels.GetList()
+                        .OrderBy(l => l.Percent)
+                        .ToList();
+
+                    var newLevel = levels.LastOrDefault(l => points >= l.Percent * 1000);
+                    if (newLevel != null)
+                    {
+                        card.LevelId = newLevel.Id;
+                        card.Discount = (int)newLevel.Percent;
+                    }
+                }
+            }
 
             _unitOfWork.SaveChanges();
         }

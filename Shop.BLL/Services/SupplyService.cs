@@ -35,25 +35,24 @@ namespace Shop.BLL.Services
                 Count = items.Sum(i => i.Quantity)
             };
 
-            _unitOfWork.Supplies.Add(entity);
-            _unitOfWork.SaveChanges();
-
             foreach (var itemDto in items)
             {
-                var item = new Supplyitem
+                entity.Supplyitems.Add(new Supplyitem
                 {
-                    SupplyId = entity.Id,
                     ProductId = itemDto.ProductId,
                     Quantity = itemDto.Quantity,
                     QuantityRemain = itemDto.Quantity,
                     Cost = (double)itemDto.Cost,
-                    ExpiryDate = itemDto.ExpiryDate.HasValue ? DateOnly.FromDateTime(itemDto.ExpiryDate.Value) : null,
-                    DiscountedPrice = itemDto.DiscountedPrice.HasValue ? (double?)itemDto.DiscountedPrice : null
-                };
-
-                _unitOfWork.SupplyItems.Add(item);
+                    ExpiryDate = itemDto.ExpiryDate.HasValue
+                        ? DateOnly.FromDateTime(itemDto.ExpiryDate.Value)
+                        : null,
+                    DiscountedPrice = itemDto.DiscountedPrice.HasValue
+                        ? (double?)itemDto.DiscountedPrice
+                        : null
+                });
             }
 
+            _unitOfWork.Supplies.Add(entity);
             _unitOfWork.SaveChanges();
 
             return GetSupplyById(entity.Id);

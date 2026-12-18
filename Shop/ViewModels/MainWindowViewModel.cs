@@ -131,7 +131,10 @@ namespace Shop.ViewModels
                         CurrentView = loyaltyView;
                         break;
                     case "Reports":
-                        CurrentView = new ReportsView();
+                        var reportsViewModel = App.Kernel.Get<ReportsViewModel>();
+                        var reportsView = new ReportsView();
+                        reportsView.DataContext = reportsViewModel;
+                        CurrentView = reportsView;
                         break;
                     case "Returns":
                         if (CurrentUser == null)
