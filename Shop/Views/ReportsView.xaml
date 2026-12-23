@@ -52,10 +52,16 @@
                         </Style>
                     </StackPanel.Style>
 
-                    <Button Content="Сформировать отчёт по продажам" Width="260" Height="30"
-                            HorizontalAlignment="Left" Margin="0,0,0,15"
-                            Background="DodgerBlue" Foreground="White" FontWeight="Bold"
-                            Command="{Binding GenerateSalesCommand}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                        <Button Content="Сформировать отчёт по продажам" Width="260" Height="30"
+                                Margin="0,0,10,0"
+                                Background="DodgerBlue" Foreground="White" FontWeight="Bold"
+                                Command="{Binding GenerateSalesCommand}"/>
+                        <Button Content="Экспорт в Excel" Width="140" Height="30" Margin="0,0,10,0"
+                                Command="{Binding ExportSalesExcelCommand}"/>
+                        <Button Content="Экспорт в PDF" Width="140" Height="30"
+                                Command="{Binding ExportSalesPdfCommand}"/>
+                    </StackPanel>
 
                     <Border Background="LightBlue" Padding="15" CornerRadius="5" Margin="0,0,0,15">
                         <StackPanel>
@@ -109,10 +115,16 @@
                         </Style>
                     </StackPanel.Style>
 
-                    <Button Content="Сформировать отчёт по кассирам" Width="260" Height="30"
-                            HorizontalAlignment="Left" Margin="0,0,0,15"
-                            Background="DodgerBlue" Foreground="White" FontWeight="Bold"
-                            Command="{Binding GenerateCashiersCommand}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                        <Button Content="Сформировать отчёт по кассирам" Width="260" Height="30"
+                                Margin="0,0,10,0"
+                                Background="DodgerBlue" Foreground="White" FontWeight="Bold"
+                                Command="{Binding GenerateCashiersCommand}"/>
+                        <Button Content="Экспорт в Excel" Width="140" Height="30" Margin="0,0,10,0"
+                                Command="{Binding ExportCashiersExcelCommand}"/>
+                        <Button Content="Экспорт в PDF" Width="140" Height="30"
+                                Command="{Binding ExportCashiersPdfCommand}"/>
+                    </StackPanel>
 
                     <TextBlock Text="ОТЧЁТ ПО КАССИРАМ" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
                     <DataGrid AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
@@ -148,10 +160,16 @@
                         </Style>
                     </StackPanel.Style>
 
-                    <Button Content="Сформировать отчёт по возвратам" Width="260" Height="30"
-                            HorizontalAlignment="Left" Margin="0,0,0,15"
-                            Background="DodgerBlue" Foreground="White" FontWeight="Bold"
-                            Command="{Binding GenerateReturnsCommand}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                        <Button Content="Сформировать отчёт по возвратам" Width="260" Height="30"
+                                Margin="0,0,10,0"
+                                Background="DodgerBlue" Foreground="White" FontWeight="Bold"
+                                Command="{Binding GenerateReturnsCommand}"/>
+                        <Button Content="Экспорт в Excel" Width="140" Height="30" Margin="0,0,10,0"
+                                Command="{Binding ExportReturnsExcelCommand}"/>
+                        <Button Content="Экспорт в PDF" Width="140" Height="30"
+                                Command="{Binding ExportReturnsPdfCommand}"/>
+                    </StackPanel>
 
                     <TextBlock Text="ОТЧЁТ ПО ВОЗВРАТАМ" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
                     <DataGrid AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"

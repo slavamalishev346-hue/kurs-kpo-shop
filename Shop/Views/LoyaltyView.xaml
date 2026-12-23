@@ -54,17 +54,12 @@
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" Margin="0,5">
-                    <TextBlock Text="Скидка: " FontWeight="Bold" Width="120"/>
-                    <TextBlock Text="{Binding CurrentCard.Discount, StringFormat={}{0}%}" FontSize="16"/>
-                </StackPanel>
-
-                <StackPanel Orientation="Horizontal" Margin="0,5">
                     <TextBlock Text="Уровень: " FontWeight="Bold" Width="120"/>
                     <TextBlock Text="{Binding CurrentCard.LevelName}" FontSize="16" FontWeight="Bold"/>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" Margin="0,5">
-                    <TextBlock Text="Процент: " FontWeight="Bold" Width="120"/>
+                    <TextBlock Text="Скидка по уровню: " FontWeight="Bold" Width="120"/>
                     <TextBlock Text="{Binding CurrentCard.LevelPercent, StringFormat={}{0}%}" FontSize="16"/>
                 </StackPanel>
             </StackPanel>

@@ -13,6 +13,8 @@ namespace Shop
         {
             base.OnStartup(e);
 
+            QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+
             //  ядро Ninject
             Kernel = new StandardKernel();
 

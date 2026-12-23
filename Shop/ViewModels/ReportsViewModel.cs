@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Windows;
 using System.Windows.Input;
+using Microsoft.Win32;
 using Shop.Core;
 using Shop.Interfaces.DTO;
 using Shop.Interfaces.Services;
@@ -11,18 +13,38 @@ namespace Shop.ViewModels
     public class ReportsViewModel : BaseViewModel
     {
         private readonly IReportService _reportService;
+        private readonly IReportExporter _exporter;
+        private bool _salesReady;
+        private bool _cashiersReady;
+        private bool _returnsReady;
 
-        public ReportsViewModel(IReportService reportService)
+        public ReportsViewModel(IReportService reportService, IReportExporter exporter)
         {
             _reportService = reportService;
+            _exporter = exporter;
+
             GenerateSalesCommand = new RelayCommand(_ => GenerateSales());
             GenerateCashiersCommand = new RelayCommand(_ => GenerateCashiers());
             GenerateReturnsCommand = new RelayCommand(_ => GenerateReturns());
+
+            ExportSalesExcelCommand = new RelayCommand(_ => ExportSalesExcel());
+            ExportSalesPdfCommand = new RelayCommand(_ => ExportSalesPdf());
+            ExportCashiersExcelCommand = new RelayCommand(_ => ExportCashiersExcel());
+            ExportCashiersPdfCommand = new RelayCommand(_ => ExportCashiersPdf());
+            ExportReturnsExcelCommand = new RelayCommand(_ => ExportReturnsExcel());
+            ExportReturnsPdfCommand = new RelayCommand(_ => ExportReturnsPdf());
         }
 
         public ICommand GenerateSalesCommand { get; }
         public ICommand GenerateCashiersCommand { get; }
         public ICommand GenerateReturnsCommand { get; }
+
+        public ICommand ExportSalesExcelCommand { get; }
+        public ICommand ExportSalesPdfCommand { get; }
+        public ICommand ExportCashiersExcelCommand { get; }
+        public ICommand ExportCashiersPdfCommand { get; }
+        public ICommand ExportReturnsExcelCommand { get; }
+        public ICommand ExportReturnsPdfCommand { get; }
 
         private DateTime? _startDate = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
         public DateTime? StartDate
@@ -122,6 +144,8 @@ namespace Shop.ViewModels
 
             DailySales = new ObservableCollection<DailySalesDto>(
                 _reportService.GetDailySales(start, end));
+
+            _salesReady = true;
         }
 
         private void GenerateCashiers()
@@ -130,6 +154,8 @@ namespace Shop.ViewModels
 
             CashierRows = new ObservableCollection<CashierReportDto>(
                 _reportService.GetCashierReport(start, end));
+
+            _cashiersReady = true;
         }
 
         private void GenerateReturns()
@@ -138,6 +164,148 @@ namespace Shop.ViewModels
 
             ReturnRows = new ObservableCollection<ReturnReportDto>(
                 _reportService.GetReturnReport(start, end));
+
+            _returnsReady = true;
+        }
+
+        private void ExportSalesExcel()
+        {
+            if (!_salesReady)
+            {
+                MessageBox.Show("Сначала сформируйте отчёт по продажам.");
+                return;
+            }
+
+            var dialog = new SaveFileDialog
+            {
+                Filter = "Excel (*.xlsx)|*.xlsx",
+                FileName = "Отчёт по продажам.xlsx"
+            };
+
+            if (dialog.ShowDialog() != true) return;
+
+            var summary = new SalesReportDto
+            {
+                StartDate = StartDate.Value,
+                EndDate = EndDate.Value,
+                TotalRevenue = TotalRevenue,
+                TotalSales = TotalSales,
+                AverageCheck = AverageCheck,
+                TotalDiscount = TotalDiscount
+            };
+
+            _exporter.ExportSalesExcel(dialog.FileName, summary, DailySales.ToList());
+            MessageBox.Show("Файл сохранён: " + dialog.FileName);
+        }
+
+        private void ExportSalesPdf()
+        {
+            if (!_salesReady)
+            {
+                MessageBox.Show("Сначала сформируйте отчёт по продажам.");
+                return;
+            }
+
+            var dialog = new SaveFileDialog
+            {
+                Filter = "PDF (*.pdf)|*.pdf",
+                FileName = "Отчёт по продажам.pdf"
+            };
+
+            if (dialog.ShowDialog() != true) return;
+
+            var summary = new SalesReportDto
+            {
+                StartDate = StartDate.Value,
+                EndDate = EndDate.Value,
+                TotalRevenue = TotalRevenue,
+                TotalSales = TotalSales,
+                AverageCheck = AverageCheck,
+                TotalDiscount = TotalDiscount
+            };
+
+            _exporter.ExportSalesPdf(dialog.FileName, summary, DailySales.ToList());
+            MessageBox.Show("Файл сохранён: " + dialog.FileName);
+        }
+
+        private void ExportCashiersExcel()
+        {
+            if (!_cashiersReady)
+            {
+                MessageBox.Show("Сначала сформируйте отчёт по кассирам.");
+                return;
+            }
+
+            var dialog = new SaveFileDialog
+            {
+                Filter = "Excel (*.xlsx)|*.xlsx",
+                FileName = "Отчёт по кассирам.xlsx"
+            };
+
+            if (dialog.ShowDialog() != true) return;
+
+            _exporter.ExportCashiersExcel(dialog.FileName, CashierRows.ToList());
+            MessageBox.Show("Файл сохранён: " + dialog.FileName);
+        }
+
+        private void ExportCashiersPdf()
+        {
+            if (!_cashiersReady)
+            {
+                MessageBox.Show("Сначала сформируйте отчёт по кассирам.");
+                return;
+            }
+
+            var dialog = new SaveFileDialog
+            {
+                Filter = "PDF (*.pdf)|*.pdf",
+                FileName = "Отчёт по кассирам.pdf"
+            };
+
+            if (dialog.ShowDialog() != true) return;
+
+            _exporter.ExportCashiersPdf(dialog.FileName, CashierRows.ToList());
+            MessageBox.Show("Файл сохранён: " + dialog.FileName);
+        }
+
+        private void ExportReturnsExcel()
+        {
+            if (!_returnsReady)
+            {
+                MessageBox.Show("Сначала сформируйте отчёт по возвратам.");
+                return;
+            }
+
+            var dialog = new SaveFileDialog
+            {
+                Filter = "Excel (*.xlsx)|*.xlsx",
+                FileName = "Отчёт по возвратам.xlsx"
+            };
+
+            if (dialog.ShowDialog() != true) return;
+
+            _exporter.ExportReturnsExcel(dialog.FileName, ReturnRows.ToList());
+            MessageBox.Show("Файл сохранён: " + dialog.FileName);
+        }
+
+        private void ExportReturnsPdf()
+        {
+            if (!_returnsReady)
+            {
+                MessageBox.Show("Сначала сформируйте отчёт по возвратам.");
+                return;
+            }
+
+            var dialog = new SaveFileDialog
+            {
+                Filter = "PDF (*.pdf)|*.pdf",
+                FileName = "Отчёт по возвратам.pdf"
+            };
+
+            if (dialog.ShowDialog() != true) return;
+
+            _exporter.ExportReturnsPdf(dialog.FileName, ReturnRows.ToList());
+            MessageBox.Show("Файл сохранён: " + dialog.FileName);
         }
     }
 }

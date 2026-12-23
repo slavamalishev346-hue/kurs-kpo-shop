@@ -1,7 +1,9 @@
 ﻿using Ninject.Modules;
 using Microsoft.EntityFrameworkCore;
 using Shop.DAL;
+using Shop.DAL.Export;
 using Shop.DAL.UnitOfWork;
+using Shop.Interfaces.Services;
 using Shop.Interfaces.UnitOfWork;
 
 namespace Shop.DI
@@ -20,6 +22,7 @@ namespace Shop.DI
             }).InTransientScope();
 
             Bind<IUnitOfWork>().To<UnitOfWork>().InTransientScope();
+            Bind<IReportExporter>().To<ReportExporter>().InTransientScope();
         }
     }
 }

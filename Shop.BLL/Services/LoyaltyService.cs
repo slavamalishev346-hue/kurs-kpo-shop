@@ -67,10 +67,9 @@ namespace Shop.BLL.Services
             _unitOfWork.SaveChanges();
         }
 
-        // === МЕТОД ПОВЫШЕНИЯ УРОВНЯ ПО СУММЕ ПРОДАЖ ===
+        // === ПЕРЕСЧЁТ УРОВНЯ ПО СУММЕ ПОКУПОК ЗА ПОСЛЕДНИЕ 30 ДНЕЙ ===
         public void UpdateCardLevel(int cardId)
         {
-            // 1. Получаем карту
             var card = _unitOfWork.LoyaltyCards.GetById(cardId);
 
             if (card == null)
@@ -78,18 +77,42 @@ namespace Shop.BLL.Services
                 throw new Exception("Карта не найдена!");
             }
 
-            // 2. Считаем общую сумму продаж по этой карте
-            // Получаем все продажи и фильтруем по LoyaltyCardId
-            var allSales = _unitOfWork.Sales.GetList();
+            var periodStart = DateTime.Now.AddDays(-30);
 
-            var totalSpent = allSales
-                .Where(s => s.LoyaltyCardId == cardId)
-                .Sum(s => s.TotalAmount);
+            var sales = _unitOfWork.Sales.GetList()
+                .Where(s => s.LoyaltyCardId == cardId && s.Date >= periodStart)
+                .ToList();
 
-            // 3. Определяем новый уровень на основе суммы
+            decimal totalSpent = sales.Sum(s => (decimal)s.FinalAmount);
+
+            var saleIds = sales.Select(s => s.Id).ToList();
+            var saleItems = _unitOfWork.SaleItems.GetList()
+                .Where(si => saleIds.Contains(si.SaleId))
+                .ToList();
+            var saleItemIds = saleItems.Select(si => si.Id).ToList();
+
+            var returns = _unitOfWork.ReturnItems.GetList()
+                .Where(r => saleItemIds.Contains(r.SaleItemId))
+                .ToList();
+
+            foreach (var ret in returns)
+            {
+                var saleItem = saleItems.FirstOrDefault(si => si.Id == ret.SaleItemId);
+                if (saleItem == null) continue;
+
+                var sale = sales.FirstOrDefault(s => s.Id == saleItem.SaleId);
+                if (sale == null) continue;
+
+                decimal paidRatio = sale.TotalAmount > 0
+                    ? (decimal)sale.FinalAmount / (decimal)sale.TotalAmount
+                    : 1m;
+
+                totalSpent -= (decimal)ret.Amount * paidRatio;
+            }
+
             int newLevelId;
 
-            if (totalSpent >= 50000)
+            if (totalSpent >= 30000)
             {
                 newLevelId = 3; // Золотой (10%)
             }
@@ -102,13 +125,16 @@ namespace Shop.BLL.Services
                 newLevelId = 1; // Базовый (0%)
             }
 
-            // 4. Если уровень изменился — обновляем
-            if (card.LevelId != newLevelId)
+            card.LevelId = newLevelId;
+
+            var level = _unitOfWork.LoyaltyLevels.GetById(newLevelId);
+            if (level != null)
             {
-                card.LevelId = newLevelId;
-                _unitOfWork.LoyaltyCards.Update(card);
-                _unitOfWork.SaveChanges();
+                card.Discount = (int)level.Percent;
             }
+
+            _unitOfWork.LoyaltyCards.Update(card);
+            _unitOfWork.SaveChanges();
         }
     }
 }

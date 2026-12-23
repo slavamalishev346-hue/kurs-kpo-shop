@@ -11,10 +11,12 @@ namespace Shop.BLL.Services
     public class SaleService : ISaleService
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ILoyaltyService _loyaltyService;
 
-        public SaleService(IUnitOfWork unitOfWork)
+        public SaleService(IUnitOfWork unitOfWork, ILoyaltyService loyaltyService)
         {
             _unitOfWork = unitOfWork;
+            _loyaltyService = loyaltyService;
         }
         public (decimal Total, decimal Discount, decimal Final) CalculateTotals(List<SaleItemDto> items, decimal discountPercent)
         {
@@ -100,10 +102,14 @@ namespace Shop.BLL.Services
             if (loyaltyCard != null)
             {
                 loyaltyCard.Points += (int)(finalAmount * 0.01m);
-                CheckAndUpgradeLoyaltyLevel(loyaltyCard);
             }
 
             _unitOfWork.SaveChanges();
+
+            if (loyaltyCard != null)
+            {
+                _loyaltyService.UpdateCardLevel(loyaltyCard.Id);
+            }
 
             return new SaleDto
             {
@@ -256,38 +262,14 @@ namespace Shop.BLL.Services
                     int pointsToDeduct = (int)(returnAmount * paidRatio * 0.01m);
                     points = Math.Max(0, points - pointsToDeduct);
                     card.Points = points;
-
-                    // Пересчитываем уровень вниз/вверх по текущим баллам
-                    var levels = _unitOfWork.LoyaltyLevels.GetList()
-                        .OrderBy(l => l.Percent)
-                        .ToList();
-
-                    var newLevel = levels.LastOrDefault(l => points >= l.Percent * 1000);
-                    if (newLevel != null)
-                    {
-                        card.LevelId = newLevel.Id;
-                        card.Discount = (int)newLevel.Percent;
-                    }
                 }
             }
 
             _unitOfWork.SaveChanges();
-        }
-        private void CheckAndUpgradeLoyaltyLevel(Loyaltycard card)
-        {
-            var levels = _unitOfWork.LoyaltyLevels.GetList().OrderBy(l => l.Percent).ToList();
-            var currentLevel = levels.FirstOrDefault(l => l.Id == card.LevelId);
-            if (currentLevel == null) return;
 
-            foreach (var level in levels)
+            if (sale.LoyaltyCardId.HasValue)
             {
-                if (level.Id > currentLevel.Id && card.Points >= level.Percent * 1000)
-                {
-                    card.LevelId = level.Id;
-                    card.Discount = (int)level.Percent;
-                    _unitOfWork.LoyaltyCards.Update(card);
-                    break;
-                }
+                _loyaltyService.UpdateCardLevel(sale.LoyaltyCardId.Value);
             }
         }
 
