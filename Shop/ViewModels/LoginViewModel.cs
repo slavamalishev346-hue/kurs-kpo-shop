@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -55,23 +56,32 @@ namespace Shop.ViewModels
             if (parameter is PasswordBox passwordBox)
             {
                 string pwd = passwordBox.Password;
-                var user = _userService.Authenticate(Login, pwd);
 
-                if (user != null)
+                try
                 {
-                   
-                    var mainWindow = App.Kernel.Get<MainWindow>();
+                    var user = _userService.Authenticate(Login, pwd);
 
-                    
-                    var mainViewModel = (MainWindowViewModel)mainWindow.DataContext;
-                    mainViewModel.CurrentUser = user;
+                    if (user != null)
+                    {
 
-                    mainWindow.Show();
-                    Application.Current.Windows.OfType<Window>().SingleOrDefault(w => w is LoginWindow)?.Close();
+                        var mainWindow = App.Kernel.Get<MainWindow>();
+
+
+                        var mainViewModel = (MainWindowViewModel)mainWindow.DataContext;
+                        mainViewModel.CurrentUser = user;
+
+                        mainWindow.Show();
+                        Application.Current.Windows.OfType<Window>().SingleOrDefault(w => w is LoginWindow)?.Close();
+                    }
+                    else
+                    {
+                        ErrorMessage = "Неверный логин или пароль";
+                    }
                 }
-                else
+                catch (Exception ex)
                 {
-                    ErrorMessage = "Неверный логин или пароль";
+                    ErrorMessage = "Не удалось подключиться к базе данных. Проверьте, что сервер PostgreSQL запущен.\n"
+                                 + (ex.InnerException?.Message ?? ex.Message);
                 }
             }
         }

@@ -84,11 +84,19 @@ namespace Shop.ViewModels
                 return;
             }
 
-            CurrentCard = _loyaltyService.GetCardByNumber(SearchQuery);
-
-            if (CurrentCard == null)
+            try
             {
-                Message = "Карта не найдена. Вы можете оформить новую ниже.";
+                CurrentCard = _loyaltyService.GetCardByNumber(SearchQuery);
+
+                if (CurrentCard == null)
+                {
+                    Message = "Карта не найдена. Вы можете оформить новую ниже.";
+                }
+            }
+            catch (Exception ex)
+            {
+                CurrentCard = null;
+                Message = "Не удалось выполнить поиск карты: " + (ex.InnerException?.Message ?? ex.Message);
             }
         }
 

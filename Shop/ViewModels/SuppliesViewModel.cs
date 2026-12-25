@@ -58,11 +58,21 @@ namespace Shop.ViewModels
 
         private void LoadSupplies()
         {
-            _allSupplies = _supplyService.GetAllSupplies()
-                .OrderByDescending(s => s.Date)
-                .ToList();
+            try
+            {
+                _allSupplies = _supplyService.GetAllSupplies()
+                    .OrderByDescending(s => s.Date)
+                    .ToList();
 
-            FilterSupplies();
+                FilterSupplies();
+            }
+            catch (Exception ex)
+            {
+                _allSupplies = new List<SupplyDto>();
+                Supplies = new ObservableCollection<SupplyDto>();
+                System.Windows.MessageBox.Show("Не удалось загрузить поставки: " + (ex.InnerException?.Message ?? ex.Message),
+                    "Ошибка", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            }
         }
 
         private void FilterSupplies()
@@ -107,10 +117,10 @@ namespace Shop.ViewModels
 
             try
             {
-                _supplyService.WriteOff(item.Id, window.Quantity, window.Reason, window.Date);
+                _supplyService.WriteOff(item.Id, window.Quantity);
 
                 System.Windows.MessageBox.Show(
-                    $"Списано {window.Quantity} шт. Причина: {window.Reason}.",
+                    $"Списано {window.Quantity} шт.",
                     "Списание", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
 
                 var keepId = SelectedSupply?.Id;

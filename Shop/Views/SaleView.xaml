@@ -414,7 +414,7 @@
                                 Background="MistyRose"
                                 Foreground="Firebrick"/>
                         <Button Grid.Column="1"
-                                Content="💰 Оформить"
+                                Content=" Оформить"
                                 Command="{Binding CheckoutCommand}"
                                 Style="{StaticResource CheckoutButton}"/>
                     </Grid>

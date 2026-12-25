@@ -69,7 +69,7 @@ namespace Shop.BLL.Services
             return items.Select(i => MapItemToDto(i, products)).ToList();
         }
 
-        public void WriteOff(int supplyItemId, int quantity, string reason, DateTime date)
+        public void WriteOff(int supplyItemId, int quantity)
         {
             if (quantity <= 0)
                 throw new InvalidOperationException("Количество к списанию должно быть больше нуля.");
@@ -83,15 +83,6 @@ namespace Shop.BLL.Services
 
             item.QuantityRemain -= quantity;
             item.WrittenOff += quantity;
-            _unitOfWork.SupplyItems.Update(item);
-
-            _unitOfWork.Writeoffs.Add(new Writeoff
-            {
-                SupplyItemId = supplyItemId,
-                Quantity = quantity,
-                Date = date,
-                Reason = string.IsNullOrWhiteSpace(reason) ? "Не указана" : reason.Trim()
-            });
 
             _unitOfWork.SaveChanges();
         }

@@ -9,8 +9,6 @@ namespace Shop.Views
         private readonly SupplyItemDto _batch;
 
         public int Quantity { get; private set; }
-        public string Reason { get; private set; }
-        public DateTime Date { get; private set; }
 
         public WriteOffWindow(SupplyItemDto batch)
         {
@@ -25,14 +23,6 @@ namespace Shop.Views
                 (batch.ExpiryDate.HasValue ? batch.ExpiryDate.Value.ToString("dd.MM.yyyy") : "—");
 
             txtQuantity.Text = batch.QuantityRemain.ToString();
-
-            cmbReason.Items.Add("Просрочка");
-            cmbReason.Items.Add("Повреждение");
-            cmbReason.Items.Add("Недостача");
-            cmbReason.Items.Add("Другое");
-            cmbReason.SelectedIndex = 0;
-
-            dpDate.SelectedDate = DateTime.Today;
         }
 
         private void Save_Click(object sender, RoutedEventArgs e)
@@ -51,17 +41,7 @@ namespace Shop.Views
                 return;
             }
 
-            string reason = cmbReason.Text?.Trim();
-            if (string.IsNullOrWhiteSpace(reason))
-            {
-                MessageBox.Show("Укажите причину списания.", "Ошибка",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
             Quantity = quantity;
-            Reason = reason;
-            Date = dpDate.SelectedDate ?? DateTime.Today;
 
             DialogResult = true;
             Close();

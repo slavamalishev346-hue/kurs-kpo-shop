@@ -113,8 +113,13 @@ namespace Shop.Views
                     if (extension.ToLower() != ".jpg")
                         extension = ".jpg";
 
-                    string targetPath = Path.Combine(targetFolder, $"{ResultDto.Article}{extension}");
-                    File.Copy(txtImagePath.Text, targetPath, true);
+                    string sourcePath = Path.GetFullPath(txtImagePath.Text);
+                    string targetPath = Path.GetFullPath(Path.Combine(targetFolder, $"{ResultDto.Article}{extension}"));
+
+                    if (!string.Equals(sourcePath, targetPath, StringComparison.OrdinalIgnoreCase))
+                    {
+                        File.Copy(sourcePath, targetPath, true);
+                    }
                 }
                 catch (Exception ex)
                 {

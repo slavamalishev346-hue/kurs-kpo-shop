@@ -17,7 +17,7 @@ namespace Shop.ViewModels
         private readonly IProductService _productService;
         private readonly int _currentCashierId; 
 
-        // === Списки ===
+        //  Списки 
         private ObservableCollection<ProductDto> _availableProducts;
         public ObservableCollection<ProductDto> AvailableProducts
         {
@@ -232,13 +232,21 @@ namespace Shop.ViewModels
 
         private void LoadAvailableProducts()
         {
-         
-            _allProducts = _productService.GetAllProducts()
-                .Where(p => p.TotalQuantity > 0)
-                .ToList();
+            try
+            {
+                _allProducts = _productService.GetAllProducts()
+                    .Where(p => p.TotalQuantity > 0)
+                    .ToList();
 
-            
-            FilterProducts();
+                FilterProducts();
+            }
+            catch (Exception ex)
+            {
+                _allProducts = new List<ProductDto>();
+                FilterProducts();
+                MessageBox.Show("Не удалось загрузить товары: " + (ex.InnerException?.Message ?? ex.Message),
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void AddToCart(ProductDto product)

@@ -67,7 +67,7 @@ namespace Shop.BLL.Services
             _unitOfWork.SaveChanges();
         }
 
-        // === ПЕРЕСЧЁТ УРОВНЯ ПО СУММЕ ПОКУПОК ЗА ПОСЛЕДНИЕ 30 ДНЕЙ ===
+        //  ПЕРЕСЧЁТ УРОВНЯ ПО СУММЕ ПОКУПОК ЗА ПОСЛЕДНИЕ 30 ДНЕЙ дя аппа
         public void UpdateCardLevel(int cardId)
         {
             var card = _unitOfWork.LoyaltyCards.GetById(cardId);

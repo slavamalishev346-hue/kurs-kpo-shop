@@ -135,37 +135,64 @@ namespace Shop.ViewModels
         {
             if (!TryGetPeriod(out var start, out var end)) return;
 
-            var report = _reportService.GetSalesReport(start, end);
+            try
+            {
+                var report = _reportService.GetSalesReport(start, end);
 
-            TotalRevenue = report.TotalRevenue;
-            TotalSales = report.TotalSales;
-            AverageCheck = report.AverageCheck;
-            TotalDiscount = report.TotalDiscount;
+                TotalRevenue = report.TotalRevenue;
+                TotalSales = report.TotalSales;
+                AverageCheck = report.AverageCheck;
+                TotalDiscount = report.TotalDiscount;
 
-            DailySales = new ObservableCollection<DailySalesDto>(
-                _reportService.GetDailySales(start, end));
+                DailySales = new ObservableCollection<DailySalesDto>(
+                    _reportService.GetDailySales(start, end));
 
-            _salesReady = true;
+                _salesReady = true;
+            }
+            catch (Exception ex)
+            {
+                _salesReady = false;
+                MessageBox.Show("Не удалось сформировать отчёт: " + (ex.InnerException?.Message ?? ex.Message),
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void GenerateCashiers()
         {
             if (!TryGetPeriod(out var start, out var end)) return;
 
-            CashierRows = new ObservableCollection<CashierReportDto>(
-                _reportService.GetCashierReport(start, end));
+            try
+            {
+                CashierRows = new ObservableCollection<CashierReportDto>(
+                    _reportService.GetCashierReport(start, end));
 
-            _cashiersReady = true;
+                _cashiersReady = true;
+            }
+            catch (Exception ex)
+            {
+                _cashiersReady = false;
+                MessageBox.Show("Не удалось сформировать отчёт: " + (ex.InnerException?.Message ?? ex.Message),
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void GenerateReturns()
         {
             if (!TryGetPeriod(out var start, out var end)) return;
 
-            ReturnRows = new ObservableCollection<ReturnReportDto>(
-                _reportService.GetReturnReport(start, end));
+            try
+            {
+                ReturnRows = new ObservableCollection<ReturnReportDto>(
+                    _reportService.GetReturnReport(start, end));
 
-            _returnsReady = true;
+                _returnsReady = true;
+            }
+            catch (Exception ex)
+            {
+                _returnsReady = false;
+                MessageBox.Show("Не удалось сформировать отчёт: " + (ex.InnerException?.Message ?? ex.Message),
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void ExportSalesExcel()
@@ -194,8 +221,16 @@ namespace Shop.ViewModels
                 TotalDiscount = TotalDiscount
             };
 
-            _exporter.ExportSalesExcel(dialog.FileName, summary, DailySales.ToList());
-            MessageBox.Show("Файл сохранён: " + dialog.FileName);
+            try
+            {
+                _exporter.ExportSalesExcel(dialog.FileName, summary, DailySales.ToList());
+                MessageBox.Show("Файл сохранён: " + dialog.FileName);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка экспорта: " + (ex.InnerException?.Message ?? ex.Message),
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void ExportSalesPdf()
@@ -224,8 +259,16 @@ namespace Shop.ViewModels
                 TotalDiscount = TotalDiscount
             };
 
-            _exporter.ExportSalesPdf(dialog.FileName, summary, DailySales.ToList());
-            MessageBox.Show("Файл сохранён: " + dialog.FileName);
+            try
+            {
+                _exporter.ExportSalesPdf(dialog.FileName, summary, DailySales.ToList());
+                MessageBox.Show("Файл сохранён: " + dialog.FileName);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка экспорта: " + (ex.InnerException?.Message ?? ex.Message),
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void ExportCashiersExcel()
@@ -244,8 +287,16 @@ namespace Shop.ViewModels
 
             if (dialog.ShowDialog() != true) return;
 
-            _exporter.ExportCashiersExcel(dialog.FileName, CashierRows.ToList());
-            MessageBox.Show("Файл сохранён: " + dialog.FileName);
+            try
+            {
+                _exporter.ExportCashiersExcel(dialog.FileName, CashierRows.ToList());
+                MessageBox.Show("Файл сохранён: " + dialog.FileName);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка экспорта: " + (ex.InnerException?.Message ?? ex.Message),
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void ExportCashiersPdf()
@@ -264,8 +315,16 @@ namespace Shop.ViewModels
 
             if (dialog.ShowDialog() != true) return;
 
-            _exporter.ExportCashiersPdf(dialog.FileName, CashierRows.ToList());
-            MessageBox.Show("Файл сохранён: " + dialog.FileName);
+            try
+            {
+                _exporter.ExportCashiersPdf(dialog.FileName, CashierRows.ToList());
+                MessageBox.Show("Файл сохранён: " + dialog.FileName);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка экспорта: " + (ex.InnerException?.Message ?? ex.Message),
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void ExportReturnsExcel()
@@ -284,8 +343,16 @@ namespace Shop.ViewModels
 
             if (dialog.ShowDialog() != true) return;
 
-            _exporter.ExportReturnsExcel(dialog.FileName, ReturnRows.ToList());
-            MessageBox.Show("Файл сохранён: " + dialog.FileName);
+            try
+            {
+                _exporter.ExportReturnsExcel(dialog.FileName, ReturnRows.ToList());
+                MessageBox.Show("Файл сохранён: " + dialog.FileName);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка экспорта: " + (ex.InnerException?.Message ?? ex.Message),
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void ExportReturnsPdf()
@@ -304,8 +371,16 @@ namespace Shop.ViewModels
 
             if (dialog.ShowDialog() != true) return;
 
-            _exporter.ExportReturnsPdf(dialog.FileName, ReturnRows.ToList());
-            MessageBox.Show("Файл сохранён: " + dialog.FileName);
+            try
+            {
+                _exporter.ExportReturnsPdf(dialog.FileName, ReturnRows.ToList());
+                MessageBox.Show("Файл сохранён: " + dialog.FileName);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка экспорта: " + (ex.InnerException?.Message ?? ex.Message),
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 }

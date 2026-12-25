@@ -102,11 +102,20 @@ namespace Shop.ViewModels
 
         private void LoadSales()
         {
-            _allSales = _saleService.GetAllSales()
-                                    .OrderByDescending(s => s.Date)
-                                    .ToList();
+            try
+            {
+                _allSales = _saleService.GetAllSales()
+                                        .OrderByDescending(s => s.Date)
+                                        .ToList();
 
-            FilterSales();
+                FilterSales();
+            }
+            catch (Exception ex)
+            {
+                _allSales = new List<SaleDto>();
+                Sales = new ObservableCollection<SaleDto>();
+                Message = "Не удалось загрузить продажи: " + (ex.InnerException?.Message ?? ex.Message);
+            }
         }
 
         private void FilterSales()

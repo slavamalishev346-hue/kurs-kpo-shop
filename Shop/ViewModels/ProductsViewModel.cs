@@ -197,7 +197,22 @@ namespace Shop.ViewModels
 
             if (editWindow.ShowDialog() == true)
             {
-                LoadProducts();
+                try
+                {
+                    _productService.UpdateProduct(editWindow.ResultDto);
+
+                    MessageBox.Show("Товар успешно обновлён!", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
+
+                    LoadProducts();
+                }
+                catch (InvalidOperationException ex)
+                {
+                    MessageBox.Show(ex.Message, "Ошибка обновления", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Произошла ошибка: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
             }
         }
 

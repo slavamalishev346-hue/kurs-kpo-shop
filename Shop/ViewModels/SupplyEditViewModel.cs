@@ -19,7 +19,16 @@ namespace Shop.ViewModels
         {
             _supplyService = supplyService;
 
-            Products = productService.GetAllProducts();
+            try
+            {
+                Products = productService.GetAllProducts();
+            }
+            catch (Exception ex)
+            {
+                Products = new List<ProductDto>();
+                MessageBox.Show("Не удалось загрузить товары: " + (ex.InnerException?.Message ?? ex.Message),
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
 
             SupplyDate = DateTime.Today;
             Items = new ObservableCollection<SupplyItemEditModel>();

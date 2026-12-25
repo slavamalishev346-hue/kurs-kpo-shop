@@ -15,6 +15,6 @@ namespace Shop.Interfaces.Services
       
         List<SupplyItemDto> GetAvailableStock();
 
-        void WriteOff(int supplyItemId, int quantity, string reason, DateTime date);
+        void WriteOff(int supplyItemId, int quantity);
     }
 }
