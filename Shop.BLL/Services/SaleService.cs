@@ -85,11 +85,13 @@ namespace Shop.BLL.Services
 
             foreach (var data in itemsData)
             {
+                double paidPrice = GetPaidPrice(data.PriceAtSale, data.IsDiscounted, percent);
+
                 var newSaleItem = new Saleitem
                 {
                     SupplyItemId = data.SupplyItemId,
                     Quantity = data.Quantity,
-                    PriceAtSale = data.PriceAtSale
+                    PriceAtSale = paidPrice
                 };
                 sale.Saleitems.Add(newSaleItem);
 
@@ -124,7 +126,7 @@ namespace Shop.BLL.Services
                 {
                     SupplyItemId = d.SupplyItemId,
                     Quantity = d.Quantity,
-                    PriceAtSale = (decimal)d.PriceAtSale,
+                    PriceAtSale = (decimal)GetPaidPrice(d.PriceAtSale, d.IsDiscounted, percent),
                     ProductName = d.ProductName,
                     Article = d.Article,
                     IsDiscounted = d.IsDiscounted
@@ -254,12 +256,8 @@ namespace Shop.BLL.Services
                 {
                     int points = card.Points ?? 0;
 
-                    // Возвращаем по сумме возврата с учётом скидки
-                    decimal paidRatio = sale.TotalAmount > 0
-                        ? (decimal)sale.FinalAmount / (decimal)sale.TotalAmount
-                        : 1m;
-
-                    int pointsToDeduct = (int)(returnAmount * paidRatio * 0.01m);
+                    // Returnitem.Amount уже рассчитан по цене со скидкой
+                    int pointsToDeduct = (int)(returnAmount * 0.01m);
                     points = Math.Max(0, points - pointsToDeduct);
                     card.Points = points;
                 }
@@ -310,6 +308,14 @@ namespace Shop.BLL.Services
         public decimal CalculateRefund(List<SaleItemDto> items)
         {
             return items.Sum(i => i.PriceAtSale * i.ReturnQuantity);
+        }
+
+        private static double GetPaidPrice(double priceAtSale, bool isDiscounted, decimal cardPercent)
+        {
+            if (isDiscounted)
+                return priceAtSale;
+
+            return (double)((decimal)priceAtSale * (100m - cardPercent) / 100m);
         }
     }
 }

@@ -100,14 +100,8 @@ namespace Shop.BLL.Services
                 var saleItem = saleItems.FirstOrDefault(si => si.Id == ret.SaleItemId);
                 if (saleItem == null) continue;
 
-                var sale = sales.FirstOrDefault(s => s.Id == saleItem.SaleId);
-                if (sale == null) continue;
-
-                decimal paidRatio = sale.TotalAmount > 0
-                    ? (decimal)sale.FinalAmount / (decimal)sale.TotalAmount
-                    : 1m;
-
-                totalSpent -= (decimal)ret.Amount * paidRatio;
+                // Returnitem.Amount уже рассчитан по цене со скидкой
+                totalSpent -= (decimal)ret.Amount;
             }
 
             int newLevelId;
